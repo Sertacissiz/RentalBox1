@@ -1,0 +1,81 @@
+﻿@model IEnumerable<RentalBox1.Models.AracBilgileri>
+
+@{
+    ViewData["Title"] = "Silinen Araçlar";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">🗑️ Silinen Araçlar</h2>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mesaj"]
+        </div>
+    }
+
+    <a asp-controller="AdminArac"
+       asp-action="Index"
+       class="btn btn-secondary mb-3">
+        Araç Listesine Dön
+    </a>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Çöp kutusunda silinmiş araç bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Model Yılı</th>
+                        <th>Plaka</th>
+                        <th>Günlük Fiyat</th>
+                        <th>Silinme Tarihi</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var arac in Model)
+                    {
+                        <tr>
+                            <td>@arac.Marka</td>
+                            <td>@arac.Model</td>
+                            <td>@arac.ModelYili</td>
+                            <td>@arac.Plaka</td>
+                            <td>@arac.GunlukFiyat.ToString("N2") ₺</td>
+                            <td>@arac.DeletedAt?.ToString("dd.MM.yyyy HH:mm")</td>
+
+                            <td>
+                                <form asp-controller="AdminArac"
+                                      asp-action="Restore"
+                                      asp-route-id="@arac.Id"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Geri Yükle
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+</div>

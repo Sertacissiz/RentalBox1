@@ -1,0 +1,297 @@
+﻿@model IEnumerable<RentalBox1.Models.AracBilgileri>
+
+@{
+    ViewData["Title"] = "Araç Yönetimi";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Araç Yönetimi</h2>
+
+    <a asp-action="Create" class="btn btn-success mb-3">
+        + Yeni Araç Ekle
+    </a>
+    <a asp-controller="AdminArac"
+   asp-action="Deleted"
+   class="btn btn-danger mb-3">
+    🗑️ Çöp Kutusu
+</a>
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary mb-3">
+        Admin Paneline Dön
+    </a>
+
+    <!-- FİLTRELEME ALANI -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-dark text-white">
+            Araçları Filtrele
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="AdminArac" asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Marka veya Model</label>
+                        <input type="text"
+                               name="arama"
+                               value="@ViewBag.Arama"
+                               class="form-control"
+                               placeholder="Araç ara..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Yakıt Türü</label>
+                        <select name="yakitTuruId"
+                                class="form-select"
+                                asp-items="ViewBag.YakitTurleri">
+                            <option value="">Tüm Yakıt Türleri</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Vites Türü</label>
+                        <select name="vitesTuruId"
+                                class="form-select"
+                                asp-items="ViewBag.VitesTurleri">
+                            <option value="">Tüm Vites Türleri</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Kasa Tipi</label>
+                        <select name="kasaTipiId"
+                                class="form-select"
+                                asp-items="ViewBag.KasaTipleri">
+                            <option value="">Tüm Kasa Tipleri</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Minimum Günlük Fiyat</label>
+                        <input type="number"
+                               name="minFiyat"
+                               value="@ViewBag.MinFiyat"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Minimum fiyat" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Maksimum Günlük Fiyat</label>
+                        <input type="number"
+                               name="maxFiyat"
+                               value="@ViewBag.MaxFiyat"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Maksimum fiyat" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Araç Durumu</label>
+                        <select name="musaitMi" class="form-select">
+
+                            <option value="">Tüm Durumlar</option>
+
+                            <option value="true"
+                                    selected="@(ViewBag.MusaitMi == true)">
+                                Müsait
+                            </option>
+
+                            <option value="false"
+                                    selected="@(ViewBag.MusaitMi == false)">
+                                Kirada
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+
+                        <button type="submit" class="btn btn-primary">
+                            Filtrele
+                        </button>
+
+                        <a asp-controller="AdminArac"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Temizle
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+    <div class="col-md-3">
+    <label class="form-label">Sıralama</label>
+    <select name="siralama" class="form-select">
+        <option value="">Varsayılan</option>
+        <option value="fiyatArtan" selected="@(ViewBag.Siralama == "fiyatArtan")">Fiyat (Artan)</option>
+        <option value="fiyatAzalan" selected="@(ViewBag.Siralama == "fiyatAzalan")">Fiyat (Azalan)</option>
+        <option value="yeniModel" selected="@(ViewBag.Siralama == "yeniModel")">Model Yılı (Yeni)</option>
+        <option value="eskiModel" selected="@(ViewBag.Siralama == "eskiModel")">Model Yılı (Eski)</option>
+        <option value="marka" selected="@(ViewBag.Siralama == "marka")">Markaya Göre</option>
+    </select>
+</div>
+    <div class="mb-3">
+        <strong>Bulunan araç sayısı:</strong>
+        @ViewBag.SonucSayisi
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>İşlemler</th>
+                        <th>Marka</th>
+                        <th>Model</th>
+                        <th>Yıl</th>
+                        <th>Plaka</th>
+                        <th>Yakıt</th>
+                        <th>Vites</th>
+                        <th>Kasa</th>
+                        <th>Günlük Fiyat</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var arac in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                <a asp-action="Edit"
+                                   asp-route-id="@arac.Id"
+                                   class="btn btn-warning btn-sm mb-1">
+                                    Düzenle
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@arac.Id"
+                                   class="btn btn-danger btn-sm">
+                                    Sil
+                                </a>
+                            </td>
+
+                            <td>@arac.Marka</td>
+                            <td>@arac.Model</td>
+                            <td>@arac.ModelYili</td>
+                            <td>@arac.Plaka</td>
+                            <td>@(arac.YakitTuru?.Ad ?? "-")</td>
+                            <td>@(arac.VitesTuru?.Ad ?? "-")</td>
+                            <td>@(arac.KasaTipi?.Ad ?? "-")</td>
+                            <td>@arac.GunlukFiyat.ToString("N2") TL</td>
+
+                            <td>
+                                @if (arac.MusaitMi)
+                                {
+                                    <span class="badge bg-success">Müsait</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Kirada</span>
+                                }
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Arama kriterlerinize uygun kayıt bulunamadı.
+
+            <br />
+
+            <a asp-controller="AdminArac"
+               asp-action="Index"
+               class="btn btn-outline-primary btn-sm mt-2">
+                Filtreyi Temizle
+            </a>
+        </div>
+    }
+    @if (ViewBag.ToplamSayfa > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            @if (ViewBag.MevcutSayfa > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-sayfa="@(ViewBag.MevcutSayfa - 1)"
+                       asp-route-arama="@ViewBag.Arama"
+                       asp-route-yakitTuruId="@ViewBag.YakitTuruId"
+                       asp-route-vitesTuruId="@ViewBag.VitesTuruId"
+                       asp-route-kasaTipiId="@ViewBag.KasaTipiId"
+                       asp-route-minFiyat="@ViewBag.MinFiyat"
+                       asp-route-maxFiyat="@ViewBag.MaxFiyat"
+                       asp-route-musaitMi="@ViewBag.MusaitMi">
+                        Önceki
+                    </a>
+                </li>
+            }
+
+            @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+            {
+                <li class="page-item @(i == ViewBag.MevcutSayfa ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-sayfa="@i"
+                       asp-route-arama="@ViewBag.Arama"
+                       asp-route-yakitTuruId="@ViewBag.YakitTuruId"
+                       asp-route-vitesTuruId="@ViewBag.VitesTuruId"
+                       asp-route-kasaTipiId="@ViewBag.KasaTipiId"
+                       asp-route-minFiyat="@ViewBag.MinFiyat"
+                       asp-route-maxFiyat="@ViewBag.MaxFiyat"
+                       asp-route-musaitMi="@ViewBag.MusaitMi">
+                        @i
+                    </a>
+                </li>
+            }
+
+            @if (ViewBag.MevcutSayfa < ViewBag.ToplamSayfa)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-sayfa="@(ViewBag.MevcutSayfa + 1)"
+                       asp-route-arama="@ViewBag.Arama"
+                       asp-route-yakitTuruId="@ViewBag.YakitTuruId"
+                       asp-route-vitesTuruId="@ViewBag.VitesTuruId"
+                       asp-route-kasaTipiId="@ViewBag.KasaTipiId"
+                       asp-route-minFiyat="@ViewBag.MinFiyat"
+                       asp-route-maxFiyat="@ViewBag.MaxFiyat"
+                       asp-route-musaitMi="@ViewBag.MusaitMi">
+                        Sonraki
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+}
+</div>

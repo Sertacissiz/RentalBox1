@@ -1,0 +1,40 @@
+﻿@model RentalBox1.Models.AracBilgileri
+
+@{
+    ViewData["Title"] = "Araç Sil";
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 mx-auto" style="max-width:550px">
+
+        <h2 class="text-danger">Araç Silme</h2>
+
+        <p>Bu aracı silmek istediğinizden emin misiniz?</p>
+
+        <hr />
+
+        <p><strong>Marka:</strong> @Model.Marka</p>
+        <p><strong>Model:</strong> @Model.Model</p>
+        <p><strong>Plaka:</strong> @Model.Plaka</p>
+
+        <form asp-action="Delete" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+
+            <button type="submit" class="btn btn-danger w-100">
+                Evet, Aracı Sil
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary w-100 mt-2">
+                Vazgeç
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

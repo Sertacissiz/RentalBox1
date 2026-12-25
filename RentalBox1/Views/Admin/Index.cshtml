@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="container mt-5">
+
+    <h2>Rent A Car - Yönetim Paneli</h2>
+    <hr />
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 h-100">
+                <h4>Araç Yönetimi</h4>
+                <p>Araç ekleme, silme ve düzenleme işlemleri.</p>
+
+                <a asp-controller="AdminArac"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Araçları Yönet
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 h-100">
+                <h4>Kullanıcı Yönetimi</h4>
+                <p>Kullanıcıları ve rollerini yönetme işlemleri.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Users"
+                   class="btn btn-primary">
+                    Kullanıcıları Yönet
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow p-4 h-100">
+                <h4>Kiralama Talepleri</h4>
+                <p>Kullanıcıların kiralama taleplerini inceleme, onaylama ve reddetme.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="Rentals"
+                   class="btn btn-primary">
+                    Kiralama Taleplerini Yönet
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <form asp-controller="Account"
+          asp-action="Logout"
+          method="post">
+
+        <button type="submit" class="btn btn-danger mt-3">
+            Çıkış Yap
+        </button>
+
+    </form>
+    <hr />
+
+<h3 class="mt-4">Raporlama İşlemleri</h3>
+
+<div class="row mt-3">
+
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Excel Raporu</h5>
+                <p>Kiralama kayıtlarını Excel dosyası olarak indir.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="ExcelRaporu"
+                   class="btn btn-success">
+                    Excel'e Aktar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>PDF Raporu</h5>
+                <p>Kiralama kayıtlarını PDF raporu olarak indir.</p>
+
+                <a asp-controller="Admin"
+                   asp-action="PdfRaporu"
+                   class="btn btn-danger">
+                    PDF Oluştur
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>

@@ -1,0 +1,103 @@
+﻿@model IEnumerable<RentalBox1.Models.Kiralama>
+
+@{
+    ViewData["Title"] = "Silinen Kiralamalar";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Çöp Kutusu - Silinen Kiralamalar</h2>
+
+    <a asp-controller="Admin"
+       asp-action="Rentals"
+       class="btn btn-secondary mb-3">
+        Kiralama Listesine Dön
+    </a>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mesaj"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Çöp kutusunda kiralama kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Araç</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Toplam Ücret</th>
+                        <th>Silinme Tarihi</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var kiralama in Model)
+                    {
+                        <tr>
+                            <td>
+                                @kiralama.Kullanici?.Ad
+                                @kiralama.Kullanici?.Soyad
+                            </td>
+
+                            <td>
+                                @kiralama.Arac?.Marka
+                                @kiralama.Arac?.Model
+                            </td>
+
+                            <td>
+                                @kiralama.BaslangicTarihi.ToShortDateString()
+                            </td>
+
+                            <td>
+                                @kiralama.BitisTarihi.ToShortDateString()
+                            </td>
+
+                            <td>
+                                @kiralama.ToplamFiyat.ToString("N2") ₺
+                            </td>
+
+                            <td>
+                                @kiralama.DeletedAt?.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                <form asp-controller="Admin"
+                                      asp-action="RestoreRental"
+                                      method="post"
+                                      onsubmit="return confirm('Bu kiralama kaydını geri yüklemek istiyor musunuz?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@kiralama.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Geri Yükle
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+</div>

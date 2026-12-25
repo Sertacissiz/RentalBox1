@@ -1,0 +1,259 @@
+﻿@model IEnumerable<RentalBox1.Models.Kiralama>
+
+@{
+    ViewData["Title"] = "Kiralama Taleplerim";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Kiralama Taleplerim</h2>
+
+    <a asp-controller="Kiralama"
+       asp-action="Deleted"
+       class="btn btn-outline-danger mb-3">
+        <i class="bi bi-trash"></i> Çöp Kutusu
+    </a>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["Mesaj"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Kiralama Filtreleme</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Kiralama" asp-action="MyRentals" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Araç Marka / Model</label>
+                        <input type="text" name="arama" value="@ViewBag.Arama"
+                               class="form-control" placeholder="Araç ara..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Kiralama Durumu</label>
+
+                        <select name="durumId" class="form-select">
+                            <option value="">Tüm Durumlar</option>
+
+                            @foreach (var durum in ViewBag.Durumlar)
+                            {
+                                <option value="@durum.Id"
+                                        selected="@(ViewBag.DurumId != null && (int)ViewBag.DurumId == durum.Id)">
+                                    @durum.Ad
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Sıralama</label>
+
+                        <select name="siralama" class="form-select">
+                            <option value="">En Yeni Talepler</option>
+                            <option value="eski" selected="@(ViewBag.Siralama == "eski")">En Eski Talepler</option>
+                            <option value="fiyatArtan" selected="@(ViewBag.Siralama == "fiyatArtan")">Fiyat (Artan)</option>
+                            <option value="fiyatAzalan" selected="@(ViewBag.Siralama == "fiyatAzalan")">Fiyat (Azalan)</option>
+                            <option value="baslangic" selected="@(ViewBag.Siralama == "baslangic")">Başlangıç Tarihi</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Başlangıç Tarihi</label>
+                        <input type="date" name="baslangicTarihi"
+                               value="@(ViewBag.BaslangicTarihi == null ? "" : ((DateTime)ViewBag.BaslangicTarihi).ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Bitiş Tarihi</label>
+                        <input type="date" name="bitisTarihi"
+                               value="@(ViewBag.BitisTarihi == null ? "" : ((DateTime)ViewBag.BitisTarihi).ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Filtrele
+                        </button>
+
+                        <a asp-controller="Kiralama" asp-action="MyRentals"
+                           class="btn btn-secondary">
+                            Temizle
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-muted">
+        Toplam <strong>@ViewBag.SonucSayisi</strong> kiralama kaydı bulundu.
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">
+            Arama kriterlerinize uygun kayıt bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Araç</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Toplam Fiyat</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var kiralama in Model)
+                    {
+                        <tr>
+                            <td>
+                                @kiralama.Arac?.Marka @kiralama.Arac?.Model
+                            </td>
+
+                            <td>@kiralama.BaslangicTarihi.ToString("dd.MM.yyyy")</td>
+
+                            <td>@kiralama.BitisTarihi.ToString("dd.MM.yyyy")</td>
+
+                            <td>@kiralama.ToplamFiyat.ToString("N2") TL</td>
+
+                            <td>
+                                @kiralama.KiralamaDurumu?.Ad
+
+                                @if (!string.IsNullOrEmpty(kiralama.RedNedeni))
+                                {
+                                    <div class="text-danger mt-1">
+                                        <strong>Red nedeni:</strong>
+                                        @kiralama.RedNedeni
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                @if (kiralama.KiralamaDurumu?.Ad == "Ehliyet Bekleniyor")
+                                {
+                                    <form asp-controller="Kiralama"
+                                          asp-action="UploadLicense"
+                                          method="post"
+                                          enctype="multipart/form-data">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="id" value="@kiralama.Id" />
+
+                                        <input type="file" name="ehliyet"
+                                               class="form-control mb-2"
+                                               accept=".jpg,.jpeg,.png,.pdf"
+                                               required />
+
+                                        <button type="submit" class="btn btn-primary btn-sm mb-2">
+                                            Ehliyet Yükle
+                                        </button>
+                                    </form>
+                                }
+                                else if (kiralama.KiralamaDurumu?.Ad == "Ehliyet İncelemede")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Ehliyetiniz inceleniyor
+                                    </span>
+                                }
+                                else if (kiralama.KiralamaDurumu?.Ad == "Onaylandı")
+                                {
+                                    <span class="badge bg-success">
+                                        Kiralama onaylandı
+                                    </span>
+                                }
+
+                                <form asp-controller="Kiralama"
+                                      asp-action="Delete"
+                                      method="post"
+                                      onsubmit="return confirm('Bu kiralama talebini çöp kutusuna taşımak istiyor musunuz?');"
+                                      class="mt-2">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden" name="id" value="@kiralama.Id" />
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Sil
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+
+        @if (ViewBag.ToplamSayfa > 1)
+        {
+            <nav aria-label="Kiralama sayfaları">
+                <ul class="pagination justify-content-center">
+
+                    <li class="page-item @(ViewBag.MevcutSayfa <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="MyRentals"
+                           asp-route-sayfa="@(ViewBag.MevcutSayfa - 1)"
+                           asp-route-arama="@ViewBag.Arama"
+                           asp-route-durumId="@ViewBag.DurumId"
+                           asp-route-baslangicTarihi="@ViewBag.BaslangicTarihi"
+                           asp-route-bitisTarihi="@ViewBag.BitisTarihi"
+                           asp-route-siralama="@ViewBag.Siralama">
+                            Önceki
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                    {
+                        <li class="page-item @(ViewBag.MevcutSayfa == i ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="MyRentals"
+                               asp-route-sayfa="@i"
+                               asp-route-arama="@ViewBag.Arama"
+                               asp-route-durumId="@ViewBag.DurumId"
+                               asp-route-baslangicTarihi="@ViewBag.BaslangicTarihi"
+                               asp-route-bitisTarihi="@ViewBag.BitisTarihi"
+                               asp-route-siralama="@ViewBag.Siralama">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(ViewBag.MevcutSayfa >= ViewBag.ToplamSayfa ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="MyRentals"
+                           asp-route-sayfa="@(ViewBag.MevcutSayfa + 1)"
+                           asp-route-arama="@ViewBag.Arama"
+                           asp-route-durumId="@ViewBag.DurumId"
+                           asp-route-baslangicTarihi="@ViewBag.BaslangicTarihi"
+                           asp-route-bitisTarihi="@ViewBag.BitisTarihi"
+                           asp-route-siralama="@ViewBag.Siralama">
+                            Sonraki
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+        }
+    }
+</div>

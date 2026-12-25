@@ -1,0 +1,46 @@
+﻿@model RentalBox1.Models.AracBilgileri
+
+@{
+    ViewData["Title"] = "Kiralama Talebi";
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow p-4 mx-auto" style="max-width:550px">
+
+        <h2>Kiralama Talebi</h2>
+
+        <h4>@Model.Marka @Model.Model</h4>
+
+        <p>Günlük Fiyat: @Model.GunlukFiyat TL</p>
+
+        <form asp-action="Create" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="aracId" value="@Model.Id" />
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <label>Başlangıç Tarihi</label>
+            <input type="date"
+                   name="baslangicTarihi"
+                   class="form-control mb-3"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                   required />
+
+            <label>Bitiş Tarihi</label>
+            <input type="date"
+                   name="bitisTarihi"
+                   class="form-control mb-3"
+                   required />
+
+            <button type="submit" class="btn btn-success w-100">
+                Kiralama Talebi Gönder
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

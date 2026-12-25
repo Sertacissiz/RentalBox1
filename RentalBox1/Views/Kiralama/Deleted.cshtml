@@ -1,0 +1,67 @@
+﻿@model IEnumerable<RentalBox1.Models.Kiralama>
+
+@{
+    ViewData["Title"] = "Silinen Kiralamalar";
+}
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Çöp Kutusu</h2>
+
+    <a asp-action="MyRentals" class="btn btn-secondary mb-3">
+        Kiralamalarıma Dön
+    </a>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["Mesaj"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Çöp kutusunda kiralama kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Araç</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Toplam Ücret</th>
+                        <th>Silinme Tarihi</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Arac?.Marka @item.Arac?.Model</td>
+                            <td>@item.BaslangicTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>@item.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>@item.ToplamFiyat.ToString("N2") ₺</td>
+                            <td>@item.DeletedAt?.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <form asp-action="Restore" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        Geri Yükle
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
